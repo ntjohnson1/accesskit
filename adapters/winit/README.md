@@ -13,7 +13,8 @@ While this crate's API is purely blocking, it internally spawns asynchronous tas
 
 ## Android activity compatibility
 
-The Android implementation of this adapter currently only works with [GameActivity](https://developer.android.com/games/agdk/game-activity), which is one of the two activity implementations that winit currently supports.
+The Android implementation of this adapter works with both activity implementations that winit supports, [GameActivity](https://developer.android.com/games/agdk/game-activity) and [NativeActivity](https://developer.android.com/reference/android/app/NativeActivity).
+With NativeActivity, explore by touch also needs winit to pass the hover events it does not use on to the view hierarchy; other screen reader navigation does not depend on it.
 
 ## Examples
 
