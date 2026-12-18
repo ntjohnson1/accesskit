@@ -13,7 +13,7 @@ While this crate's API is purely blocking, it internally spawns asynchronous tas
 
 ## Android activity compatibility
 
-The Android implementation of this adapter currently only works with [GameActivity](https://developer.android.com/games/agdk/game-activity), which is one of the two activity implementations that winit currently supports.
+The Android implementation of this adapter works with both [GameActivity](https://developer.android.com/games/agdk/game-activity) and [NativeActivity](https://developer.android.com/reference/android/app/NativeActivity), the two activity implementations that winit supports.
 
 ## Examples
 

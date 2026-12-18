@@ -29,8 +29,28 @@ impl Adapter {
         let adapter = vm
             .attach_current_thread(|env| -> jni::errors::Result<_> {
                 let activity = unsafe { JObject::from_raw(env, app.activity_as_ptr() as *mut _) };
-                let view = env
-                    .get_field(
+                let native_activity_class =
+                    env.find_class(jni_str!(jni = jni, "android/app/NativeActivity"))?;
+                let view = if env.is_instance_of(&activity, &native_activity_class)? {
+                    // NativeActivity renders into the window's own surface, so the
+                    // decor view's origin matches the origin of the winit surface.
+                    let window = env
+                        .call_method(
+                            &activity,
+                            jni_str!(jni = jni, "getWindow"),
+                            jni_sig!(jni = jni, "()Landroid/view/Window;"),
+                            &[],
+                        )?
+                        .l()?;
+                    env.call_method(
+                        &window,
+                        jni_str!(jni = jni, "getDecorView"),
+                        jni_sig!(jni = jni, "()Landroid/view/View;"),
+                        &[],
+                    )?
+                    .l()?
+                } else {
+                    env.get_field(
                         &activity,
                         jni_str!(jni = jni, "mSurfaceView"),
                         jni_sig!(
@@ -38,7 +58,8 @@ impl Adapter {
                             "Lcom/google/androidgamesdk/GameActivity$InputEnabledSurfaceView;"
                         ),
                     )?
-                    .l()?;
+                    .l()?
+                };
                 Ok(InjectingAdapter::new(
                     env,
                     &view,
